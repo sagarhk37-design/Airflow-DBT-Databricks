@@ -1,6 +1,6 @@
 # Walmart End-to-End Data Engineering Pipeline (Airflow + dbt + Databricks)
 
-An end-to-end, production-grade **Medallion Architecture** data pipeline that ingests retail transactional data from **PostgreSQL ( )** into **Databricks**, transforms it into an analytics-ready **Star Schema** using **dbt**, and orchestrates the entire workflow with **Apache Airflow** running in **Docker**.
+An end-to-end, production-grade **Medallion Architecture** data pipeline that ingests retail transactional data from **PostgreSQL ** into **Databricks**, transforms it into an analytics-ready **Star Schema** using **dbt**, and orchestrates the entire workflow with **Apache Airflow** running in **Docker**.
 
 ---
 
