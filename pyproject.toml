@@ -1,0 +1,21 @@
+[project]
+name = "walmart-dbt"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sagar H K", email = "sagarhk37@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "airflow-operators>=0.16.0",
+    "dbt-core>=1.12.8",
+    "dbt-databricks>=1.13.2",
+]
+
+[project.scripts]
+walmart-dbt = "walmart_dbt:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

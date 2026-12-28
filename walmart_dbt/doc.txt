@@ -1,0 +1,16 @@
+to create a new one big table we may craete a static way by using joins
+
+but we can use a metadata driven pipelines we create a template so if we have any new table in future it will
+no need to make any changes
+
+we create a config tablename cols join condition using jinja 
+
+
+now using this obt we will create a dimensional data model 
+
+we use slowly dimensional modelling to built it using dbt SCD type 2 
+
+we need to break the data of obt into dimensions\
+
+
+ephermeral model - it will not directly build on database but on dbt it will refer kind of cte

@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: walmart_data
+    database: walmart
+    schema: walmart_bronze
+    tables:
+      - name: orders
+      - name: customers
+      - name: products
+      - name: employees
+      - name: order_items
+      - name: stores
