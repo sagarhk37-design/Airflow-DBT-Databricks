@@ -1,63 +1,76 @@
+from datetime import datetime, timedelta
 from airflow.sdk import dag, task
-from airflow.operators.bash import BashOperator
 
-@dag
+DBT_PROJECT_DIR = "/opt/airflow/walmart_dbt"
+DBT_PROFILES_DIR = "/home/airflow/.dbt"
+DBT_CMD = f"cd {DBT_PROJECT_DIR} && dbt"
+DBT_FLAGS = f"--project-dir {DBT_PROJECT_DIR} --profiles-dir {DBT_PROFILES_DIR}"
+
+default_args = {
+    "owner": "sagar",
+    "retries": 2,
+    "retry_delay": timedelta(minutes=2),
+}
+
+
+@dag(
+    dag_id="walmart_medallion_pipeline",
+    default_args=default_args,
+    start_date=datetime(2026, 1, 1),
+    schedule="@daily",
+    catchup=False,
+    tags=["walmart", "dbt", "databricks"],
+)
 def orchestrate():
+
     @task
     def ingest_cdc():
+        """Placeholder for upstream Postgres -> Databricks Bronze CDC ingestion."""
         return "CDC data ingested successfully."
+
     @task.bash
     def source_fresh():
-        return (
-        "cd /opt/airflow/walmart_dbt && "
-        "rm -rf target && "
-        "dbt source freshness --project-dir /opt/airflow/walmart_dbt --profiles-dir /home/airflow/.dbt"
-    )
-        
-    silver_technical = BashOperator(
-        task_id="silver_technical",
-        bash_command=(
-            "cd /opt/airflow/walmart_dbt && "
-            "dbt run --select silver_t"
-        ))
-    silver_technical_test = BashOperator(
-            task_id="silver_technical_test",
-            bash_command=(
-                "cd /opt/airflow/walmart_dbt && "
-                "dbt test --select silver_t"
-            ))
-    silver_business = BashOperator(
-            task_id="silver_business",
-            bash_command=(
-                "cd /opt/airflow/walmart_dbt && "
-                "dbt run --select silver_b"
-            ))
-    silver_business_test = BashOperator(
-            task_id="silver_business_test",
-            bash_command=(
-                "cd /opt/airflow/walmart_dbt && "
-                "dbt test --select silver_b"
-            ))
-        
-    gold_ephemeral = BashOperator(
-        task_id="gold_ephemeral",
-        bash_command=(
-            "cd /opt/airflow/walmart_dbt && "
-            "dbt run --select gold/ephemeral"
-        ))
-    gold_dimensions = BashOperator(
-        task_id="gold_dimensions",
-        bash_command=(
-            "cd /opt/airflow/walmart_dbt && "
-            "dbt snapshot"
-        ))
-    gold_facts = BashOperator(
-        task_id="gold_facts",
-        bash_command=(
-            "cd /opt/airflow/walmart_dbt && "
-            "dbt run --select gold/facts"
-        ))
+        return f"{DBT_CMD} source freshness {DBT_FLAGS}"
 
-    ingest_cdc() >> source_fresh() >> silver_technical>> silver_technical_test >> silver_business >> silver_business_test >> gold_ephemeral >> gold_dimensions >> gold_facts
+    @task.bash
+    def silver_technical():
+        return f"{DBT_CMD} run --select silver_t {DBT_FLAGS}"
+
+    @task.bash
+    def silver_technical_test():
+        return f"{DBT_CMD} test --select silver_t {DBT_FLAGS}"
+
+    @task.bash
+    def silver_business():
+        return f"{DBT_CMD} run --select silver_b {DBT_FLAGS}"
+
+    @task.bash
+    def silver_business_test():
+        return f"{DBT_CMD} test --select silver_b {DBT_FLAGS}"
+
+    @task.bash
+    def gold_dimensions():
+        return f"{DBT_CMD} snapshot {DBT_FLAGS}"
+
+    @task.bash
+    def gold_facts():
+        return f"{DBT_CMD} run --select gold/fact {DBT_FLAGS}"
+
+    @task.bash
+    def gold_test():
+        return f"{DBT_CMD} test --select gold {DBT_FLAGS}"
+
+    (
+        ingest_cdc()
+        >> source_fresh()
+        >> silver_technical()
+        >> silver_technical_test()
+        >> silver_business()
+        >> silver_business_test()
+        >> gold_dimensions()
+        >> gold_facts()
+        >> gold_test()
+    )
+
 
 orchestrate_dag = orchestrate()
